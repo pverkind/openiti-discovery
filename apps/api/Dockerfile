@@ -24,15 +24,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies first for better layer caching
-COPY requirements.base.txt /app/requirements.base.txt
-COPY requirements.cpu.txt /app/requirements.cpu.txt
+COPY apps/api/requirements.base.txt /app/requirements.base.txt
+COPY apps/api/requirements.cpu.txt /app/requirements.cpu.txt
 RUN --mount=type=cache,target=/root/.cache/pip \
     python -m pip install --upgrade pip \
     && pip install -r /app/requirements.cpu.txt
 
 # Copy the API application code (including alembic files)
-COPY . /app/apps/api
+COPY apps/api /app/apps/api
 COPY curated_tags.txt /app/curated_tags.txt
+COPY config /app/config
 
 # Make apps/api the default working directory so `alembic` just works
 WORKDIR /app/apps/api

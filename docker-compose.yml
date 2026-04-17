@@ -100,8 +100,8 @@ services:
   api:
     # Build your FastAPI app image from ./apps/api (example structure)
     build:
-      context: ./apps/api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/api/Dockerfile
     image: openiti_api:dev
     container_name: openiti_api
     env_file:
@@ -150,8 +150,8 @@ services:
   api_cuda:
     # CUDA-enabled API (for GPU embeddings)
     build:
-      context: ./apps/api
-      dockerfile: Dockerfile.cuda
+      context: .
+      dockerfile: apps/api/Dockerfile.cuda
     image: openiti_api_cuda:dev
     container_name: openiti_api_cuda
     env_file:
