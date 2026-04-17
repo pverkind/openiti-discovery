@@ -212,6 +212,7 @@ def _metadata_language(row: dict) -> tuple[str, str | None]:
     for candidate in candidates:
         if candidate and str(candidate).strip():
             return normalize_language_tag(str(candidate)), str(candidate)
+    
     return UNKNOWN_LANGUAGE, None
 
 
@@ -221,8 +222,10 @@ def _infer_language_from_path(repo_path: str) -> str:
 
 def _metadata_csv_path(corpus_root: Path) -> Path | None:
     for directory in (corpus_root, corpus_root / "meta"):
-        matches = sorted(directory.glob("*metadata*.csv")) if directory.is_dir() else []
+        print("Searching metadata in", directory)
+        matches = sorted(directory.glob("*metadata*.*sv")) if directory.is_dir() else []
         if matches:
+            print("CSV PATH FOUND!", matches[0])
             return matches[0]
     return None
 
