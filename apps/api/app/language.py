@@ -44,8 +44,10 @@ def language_aliases() -> dict[str, str]:
             for raw_key, raw_value in raw_aliases.items():
                 key = _normalize_token(str(raw_key))
                 value = _normalize_token(str(raw_value))
-                if key and value in (*CANONICAL_LANGUAGES, UNKNOWN_LANGUAGE):
-                    aliases[key] = value
+                # PV: this does not make sense - 
+                # why load only the canonical languages, without their variants?
+                #if key and value in (*CANONICAL_LANGUAGES, UNKNOWN_LANGUAGE):
+                aliases[key] = value
 
     # Always keep canonical identities available.
     for lang in CANONICAL_LANGUAGES:
@@ -96,9 +98,22 @@ def infer_language_from_text(value: str | None) -> str:
     raw = (value or "").strip()
     if not raw:
         return UNKNOWN_LANGUAGE
+    
+    # for token in _LANG_TOKEN_RE.findall(raw.lower()):
+    #     normalized = normalize_language_tag(token)
+    #     if normalized != UNKNOWN_LANGUAGE:
+    #         return normalized
+    # return normalize_language_tag(raw)
 
-    for token in _LANG_TOKEN_RE.findall(raw.lower()):
-        normalized = normalize_language_tag(token)
-        if normalized != UNKNOWN_LANGUAGE:
-            return normalized
-    return normalize_language_tag(raw)
+    # language component follows the last hyphen in the file path:
+    lang_comp = raw.split("-")[-1]
+    # split off an extension if it exists:
+    lang_comp = lang_comp.split(".")[0]
+    # get all languages:
+    languages = re.findall(r"[a-z]{3}\d+", lang_comp)
+    # return only the first language:
+    try:
+        return normalize_language_tag(languages[0][:3])
+    except: 
+        return normalize_language_tag(raw)
+    
