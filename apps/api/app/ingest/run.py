@@ -219,14 +219,18 @@ def _infer_language_from_path(repo_path: str) -> str:
     return infer_language_from_text(repo_path)
 
 
-def _metadata_csv_path(corpus_root: Path) -> Path:
-    return corpus_root / "OpenITI_metadata_2023-1-8.csv"
+def _metadata_csv_path(corpus_root: Path) -> Path | None:
+    for directory in (corpus_root, corpus_root / "meta"):
+        matches = sorted(directory.glob("*metadata*.csv")) if directory.is_dir() else []
+        if matches:
+            return matches[0]
+    return None
 
 
 def load_metadata(corpus_root: Path, curated_tags: set[str]) -> tuple[dict[str, dict], dict[str, dict]]:
     csv_path = _metadata_csv_path(corpus_root)
-    if not csv_path.exists():
-        LOG.warning("Metadata CSV not found at %s; skipping metadata enrichment.", csv_path)
+    if csv_path is None:
+        LOG.warning("No metadata CSV found in %s or %s/meta; skipping metadata enrichment.", corpus_root, corpus_root)
         return {}, {}
 
     by_path: dict[str, dict] = {}
@@ -344,7 +348,7 @@ def load_discovery_index(corpus_root: Path) -> list[dict]:
 
     csv_meta = payload.get("metadata_csv") or {}
     csv_path = _metadata_csv_path(corpus_root)
-    if csv_path.exists() and isinstance(csv_meta, dict):
+    if csv_path is not None and csv_path.exists() and isinstance(csv_meta, dict):
         expected_mtime = csv_meta.get("mtime_ns")
         expected_size = csv_meta.get("size_bytes")
         if isinstance(expected_mtime, int) and isinstance(expected_size, int):
@@ -395,7 +399,7 @@ def build_discovery_index(
 
     csv_path = _metadata_csv_path(corpus_root)
     csv_meta = {}
-    if csv_path.exists():
+    if csv_path is not None and csv_path.exists():
         stat = csv_path.stat()
         csv_meta = {
             "path": str(csv_path),
