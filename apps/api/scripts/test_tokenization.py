@@ -8,7 +8,7 @@ tokenizer = model.tokenizer
 print("Vocab size:", tokenizer.vocab_size)
 
 
-text = "خليفة الملك نهر ابابيل قال قالت"
+text = "خليفة الملك نهر ابابيل قال قالت رسول"
 
 for word in text.split():
     print("Word:", word)
