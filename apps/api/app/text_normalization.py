@@ -14,18 +14,18 @@ CHAR_MAP = str.maketrans({
     "ٱ": "ا", "أ": "ا", "إ": "ا", "آ": "ا",
     "ة": "ه",
     "ؤ": "و",
-    # Collapse all Ya/Maqsurah variants to the Persian 'ی'
-    "ئ": "ی",
-    "ى": "ی",
-    "ي": "ی",
-    # Standardize Kaf
-    "ك": "ک",
+    # Collapse Ya/Maqsura/Persian Ya variants to Arabic ya
+    "ئ": "ي",
+    "ى": "ي",
+    "ی": "ي",  # Persian Ya → Arabic Ya
+    # Standardize Kaf: Persian Kaf → Arabic Kaf
+    "ک": "ك",
 })
 
-# Regional digit standardization (Arabic to Persian)
-AR_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+# Regional digit standardization (Persian to Arabic-Indic)
 FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹"
-DIGIT_MAP = str.maketrans(AR_DIGITS, FA_DIGITS)
+AR_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+DIGIT_MAP = str.maketrans(FA_DIGITS, AR_DIGITS)
 
 # Expanded Regex to catch both standard and "invisible" whitespace
 WHITESPACE_RE = re.compile(r"[\s\u00A0\u200B\u200C\u200D]+")

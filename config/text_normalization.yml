@@ -5,7 +5,7 @@ pipeline:
   remove_tatweel: true
   remove_diacritics: true
   normalize_alef_variants: true
-  normalize_persian_kaf_ya: true
+  normalize_persian_kaf_ya: true  # normalizes Persian ک/ی to Arabic ك/ي
   normalize_hamza_conservative: true
   normalize_digits: true
 
